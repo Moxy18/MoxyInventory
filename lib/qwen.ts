@@ -7,16 +7,27 @@ import {
   type QueryIntent,
 } from "@/lib/schema";
 
-const apiKey = process.env.DASHSCOPE_API_KEY ?? process.env.QWEN_API_KEY;
+function getApiKey() {
+  const apiKey = process.env.DASHSCOPE_API_KEY ?? process.env.QWEN_API_KEY;
 
-if (!apiKey) {
-  throw new Error("Missing DASHSCOPE_API_KEY or QWEN_API_KEY");
+  if (!apiKey) {
+    throw new Error("Missing DASHSCOPE_API_KEY or QWEN_API_KEY");
+  }
+
+  return apiKey;
 }
 
-const baseUrl =
-  process.env.QWEN_BASE_URL ?? "https://dashscope.aliyuncs.com/compatible-mode/v1";
-const textModel = process.env.QWEN_TEXT_MODEL ?? "qwen-plus";
-const asrModel = process.env.QWEN_ASR_MODEL ?? "qwen3-asr-flash";
+function getBaseUrl() {
+  return process.env.QWEN_BASE_URL ?? "https://dashscope.aliyuncs.com/compatible-mode/v1";
+}
+
+function getTextModel() {
+  return process.env.QWEN_TEXT_MODEL ?? "qwen-plus";
+}
+
+function getAsrModel() {
+  return process.env.QWEN_ASR_MODEL ?? "qwen3-asr-flash";
+}
 
 function getProxyUrl() {
   return (
@@ -27,9 +38,6 @@ function getProxyUrl() {
     null
   );
 }
-
-const proxyUrl = getProxyUrl();
-const proxyAgent = proxyUrl ? new ProxyAgent(proxyUrl) : undefined;
 
 export class AppError extends Error {
   status: number;
@@ -76,6 +84,11 @@ function normalizeApiError(status: number, message: string, action: string) {
 }
 
 async function qwenFetch(path: string, body: unknown) {
+  const apiKey = getApiKey();
+  const baseUrl = getBaseUrl();
+  const proxyUrl = getProxyUrl();
+  const proxyAgent = proxyUrl ? new ProxyAgent(proxyUrl) : undefined;
+
   try {
     const response = await fetch(`${baseUrl}${path}`, {
       method: "POST",
@@ -142,7 +155,7 @@ async function runStructuredJsonPrompt<T>(
   parse: (value: unknown) => T,
 ) {
   const payload = await qwenFetch("/chat/completions", {
-    model: textModel,
+    model: getTextModel(),
     messages: [
       {
         role: "system",
@@ -163,8 +176,8 @@ async function runStructuredJsonPrompt<T>(
   try {
     return parse(safeParseJson(content));
   } catch (error) {
-    console.error(`[qwen.${action}] Invalid JSON output`, {
-      proxyUrl,
+      console.error(`[qwen.${action}] Invalid JSON output`, {
+      proxyUrl: getProxyUrl(),
       content,
       error,
     });
@@ -218,7 +231,7 @@ export async function transcribeAudio(file: File) {
     const dataUri = `data:${mimeType};base64,${base64}`;
 
     const payload = await qwenFetch("/chat/completions", {
-      model: asrModel,
+      model: getAsrModel(),
       messages: [
         {
           role: "system",

@@ -511,11 +511,10 @@ export default function WardrobePage() {
         throw new Error(data.error ?? "上传照片失败");
       }
 
-      setItems((current) =>
-        current.map((item) => (item.id === data.item?.id ? data.item : item)),
-      );
-      setEditTarget((current) => (current?.id === data.item?.id ? data.item : current));
-      setResult({ mode: "save", message: `已为“${data.item.name}”更新照片` });
+      const updatedItem = data.item;
+      setItems((current) => current.map((item) => (item.id === updatedItem.id ? updatedItem : item)));
+      setEditTarget((current) => (current?.id === updatedItem.id ? updatedItem : current));
+      setResult({ mode: "save", message: `已为“${updatedItem.name}”更新照片` });
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "上传照片失败");
     } finally {
@@ -541,11 +540,10 @@ export default function WardrobePage() {
         throw new Error(data.error ?? "移除照片失败");
       }
 
-      setItems((current) =>
-        current.map((item) => (item.id === data.item?.id ? data.item : item)),
-      );
-      setEditTarget((current) => (current?.id === data.item?.id ? data.item : current));
-      setResult({ mode: "save", message: `已移除“${data.item.name}”的照片` });
+      const updatedItem = data.item;
+      setItems((current) => current.map((item) => (item.id === updatedItem.id ? updatedItem : item)));
+      setEditTarget((current) => (current?.id === updatedItem.id ? updatedItem : current));
+      setResult({ mode: "save", message: `已移除“${updatedItem.name}”的照片` });
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "移除照片失败");
     } finally {
